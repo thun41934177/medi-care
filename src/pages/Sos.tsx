@@ -26,7 +26,7 @@ export default function Sos() {
     <div className="sos-page">
       <header className="sos-head">
         <Link to="/home" className="sos-back"><Icon name="back" size={20} /> {t("home")}</Link>
-        <span className="brandmark"><Logo size={26} color="#1f2050" /><span>MEDICARE</span></span>
+        <span className="brandmark"><Logo size={26} color="#0b4a32" /><span>MEDICARE</span></span>
       </header>
 
       <main className="sos-main">

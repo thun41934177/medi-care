@@ -133,6 +133,8 @@ Pick a model that fits your Pi. **Smaller is faster**; for a voice conversation 
 | 8 GB | qwen2.5:7b | `ollama pull qwen2.5:7b` | best answers, **slow** on a Pi |
 | 4 GB | qwen2.5:1.5b | `ollama pull qwen2.5:1.5b` | fastest, simpler answers |
 
+**4 GB Pi?** Use `qwen2.5:1.5b` and follow [the 4 GB settings](#raspberry-pi-5-with-4-gb-of-memory-recommended-settings) below.
+
 Test it (type `/bye` to leave):
 
 ```bash
@@ -234,6 +236,56 @@ Your Pi is now the care center's server. See [section 4](#4-open-it-from-an-ipad
 - **Voice.** On Linux the server uses `espeak-ng`: clear and offline, but more robotic than a Mac voice. On iPad/Mac the app can use the device's own voice instead: *Settings → AI voice → Voice source → Browser voice*.
 - **Memory.** Run only one model at a time. Check with `ollama ps`, free memory with `free -h`.
 - **Storage.** Models live in `~/.ollama` (`qwen2.5:3b` ≈ 2 GB, `7b` ≈ 4.7 GB).
+
+### Raspberry Pi 5 with 4 GB of memory: recommended settings
+
+A 4 GB Pi 5 runs the app well if you use a **small AI model**. The app itself is light; the memory goes to the model. (These are expectations, not measurements: they have not been tested on a real 4 GB Pi.)
+
+| Model | Fits in 4 GB? | Notes |
+|---|---|---|
+| `qwen2.5:1.5b` | Yes, comfortably | **Recommended.** Fast enough for the voice call. Simpler answers; Thai is weaker. |
+| `qwen2.5:3b` | Tight | Better answers and Thai, about half the speed. Can run out of memory if anything else is running. Try it only after 1.5b works. |
+| `qwen2.5:7b` | No | Do not use it. |
+
+1. **Use Ubuntu Server** (not the desktop version) and do not open a browser on the Pi. This saves about 1 GB. Use the iPad as the screen.
+2. **Pull the small model and select it.**
+
+   ```bash
+   ollama pull qwen2.5:1.5b
+   nano ~/medi-care/.env        # set:  QWEN_MODEL=qwen2.5:1.5b
+   ```
+
+3. **Limit Ollama's memory use.** Run `sudo systemctl edit ollama`, paste the lines below, save, then `sudo systemctl restart ollama`.
+
+   ```ini
+   [Service]
+   Environment="OLLAMA_NUM_PARALLEL=1"
+   Environment="OLLAMA_MAX_LOADED_MODELS=1"
+   Environment="OLLAMA_KEEP_ALIVE=30m"
+   Environment="OLLAMA_CONTEXT_LENGTH=2048"
+   ```
+
+   *Keep-alive* stops the model from reloading (a slow first reply). `OLLAMA_CONTEXT_LENGTH` is ignored by older Ollama versions; update Ollama with the install command from Step 4 if you want it.
+4. **Add 2 GB of swap** as a safety net. Do this only if the Pi boots from an **SSD / NVMe** drive, because swap wears out an SD card.
+
+   ```bash
+   sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile
+   sudo mkswap /swapfile && sudo swapon /swapfile
+   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+   ```
+
+5. **If `npm run build` runs out of memory**, build on your Mac (or another computer) and copy the result to the Pi:
+
+   ```bash
+   # on the Mac, in the project folder
+   npm run build
+   scp -r dist <username>@medicare.local:~/medi-care/
+   ```
+
+6. **Keep it cool** with the Active Cooler and use the official 27 W power supply; the AI works the CPU hard.
+7. **Check that it is healthy:** `free -h` shows free memory and `ollama ps` shows the loaded model and its size. If little memory is left, stay on `qwen2.5:1.5b`.
+
+**Better Thai on a small Pi:** use a cloud model instead. Put a free Gemini key in `.env` (`GEMINI_API_KEY=...`), restart, then pick it under *Settings → Choose AI*. The Pi then needs no memory for the model. Trade-off: conversations leave the building and it needs internet.
 
 ---
 

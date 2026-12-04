@@ -26,8 +26,8 @@ function Spark({ values, label, unit }: { values: number[]; label: string; unit:
     <div className="spark">
       <div className="spark-head"><span>{label}</span><b>{last} {unit}</b></div>
       <svg viewBox={`0 0 ${w} ${h}`} width="100%" height={h} role="img" aria-label={`${label}: ${values.join(", ")}`}>
-        <polyline points={pts.map((p) => p.join(",")).join(" ")} fill="none" stroke="#1f2050" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-        {pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={i === pts.length - 1 ? 4.5 : 2.5} fill="#1f2050" />)}
+        <polyline points={pts.map((p) => p.join(",")).join(" ")} fill="none" stroke="#0b4a32" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        {pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={i === pts.length - 1 ? 4.5 : 2.5} fill="#0b4a32" />)}
       </svg>
       <div className="spark-foot"><span>{min}</span><span>{max}</span></div>
     </div>

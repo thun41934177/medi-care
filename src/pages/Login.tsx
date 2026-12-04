@@ -42,7 +42,8 @@ export default function Login() {
       </div>
 
       <form className="login-card" onSubmit={submit}>
-        <div className="login-brand"><Logo size={44} color="#1f2050" /><span>MEDICARE</span></div>
+        <div className="sawasdee dark">สวัสดี · ยินดีต้อนรับ</div>
+        <div className="login-brand"><Logo size={44} color="#0b4a32" /><span>MEDICARE</span></div>
 
         <div className="seg tabs2" role="tablist">
           <button type="button" className={!up ? "primary" : ""} onClick={() => { setMode("in"); setError(""); }}>{t("signIn")}</button>

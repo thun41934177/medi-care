@@ -120,6 +120,7 @@ const dict = {
   yourAccount: { en: "Your account", th: "บัญชีของคุณ" },
   passwordChanged: { en: "Password changed", th: "เปลี่ยนรหัสผ่านแล้ว" },
   noReadingsAdmin: { en: "No readings reported yet", th: "ยังไม่มีค่าที่รายงาน" },
+  scanToJoin: { en: "Scan with a phone camera", th: "สแกนด้วยกล้องโทรศัพท์" },
   changeMode: { en: "Change mode", th: "เปลี่ยนโหมด" },
   appName: { en: "MEDICARE", th: "MEDICARE" },
   startDesc: {

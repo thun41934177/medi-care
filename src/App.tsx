@@ -56,7 +56,7 @@ export default function App() {
       {showChrome && (
         <div className="appbar">
           {!isHome && <button className="icon-btn" onClick={() => nav(-1)} aria-label={t("back")}><Icon name="back" /></button>}
-          <span className="brandmark"><Logo size={28} color="#1f2050" /><span className="bm-text">MEDICARE</span></span>
+          <span className="brandmark"><Logo size={28} color="#0b4a32" /><span className="bm-text">MEDICARE</span></span>
           <span className="grow" />
           <div className="seg">
             <button className={lang === "en" ? "primary" : ""} onClick={() => set({ lang: "en" })}>EN</button>

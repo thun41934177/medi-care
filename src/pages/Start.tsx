@@ -24,7 +24,8 @@ export default function Start() {
       </div>
 
       <div className="splash-body">
-        <Logo size={64} />
+        <Logo size={64} color="#e2c35a" />
+        <div className="sawasdee">สวัสดี · ยินดีต้อนรับ</div>
         <h1 className="brand">{t("appName")}</h1>
         <p className="lead">{t("startDesc")}</p>
         <button className="cta" onClick={() => { speak(t("welcome"), lang); nav(user ? (user.isAdmin ? "/admin" : "/home") : "/login"); }}>
