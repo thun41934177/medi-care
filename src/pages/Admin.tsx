@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useApp } from "../store";
 import { useAuth } from "../lib/auth";
 import { ago } from "../lib/time";
 import AdminShell from "../components/AdminShell";
+import PageHeader from "../components/PageHeader";
 import Icon from "../components/Icon";
 import type { Key } from "../i18n";
 
@@ -94,8 +95,16 @@ export default function Admin() {
     { label: t("medsMissedToday"), value: tot?.medsMissed ?? 0, tone: (tot?.medsMissed ?? 0) > 0 ? "amber" : undefined },
   ];
 
+  // sidebar shortcuts (#alerts, #residents, ...) scroll to their section once the data is shown
+  const loc = useLocation();
+  useEffect(() => {
+    if (!loc.hash) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    document.getElementById(loc.hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [loc.hash, data === null]);
+
   return (
     <AdminShell>
+      <PageHeader icon="users" title={t("adminConsole")} sub={t("adminSub")} />
       {data?.weakAdminPassword && <div className="notice"><Icon name="alert" size={20} /> {t("weakAdminPw")}</div>}
 
       <div className="stats">
@@ -104,7 +113,7 @@ export default function Admin() {
       <p className="muted" style={{ margin: ".2rem 0 1rem" }}><span className="dot ok" /> {t("updatedLive")}</p>
 
       {data && data.alerts.length > 0 && (
-        <section className="card alert-card">
+        <section className="card alert-card admin-sec" id="alerts">
           <h2><Icon name="alert" size={22} /> {t("openAlerts")}</h2>
           {data.alerts.map((a) => (
             <div key={a.id} className="alert-row">
@@ -118,7 +127,7 @@ export default function Admin() {
         </section>
       )}
 
-      <section className="card">
+      <section className="card admin-sec" id="residents">
         <h2><Icon name="users" size={22} /> {t("residents")}</h2>
         <div className="toolbar">
           <input type="search" placeholder={t("searchResidents")} aria-label={t("searchResidents")} value={q} onChange={(e) => setQ(e.target.value)} />
@@ -159,7 +168,7 @@ export default function Admin() {
       </section>
 
       <div className="cols" style={{ marginTop: "1rem" }}>
-        <form className="card" onSubmit={addUser}>
+        <form className="card admin-sec" id="add" onSubmit={addUser}>
           <h2>{t("addUser")}</h2>
           <label>{t("fullName")}</label>
           <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
@@ -173,7 +182,7 @@ export default function Admin() {
           <div style={{ marginTop: "1rem" }}><button className="primary" type="submit" disabled={busy}><Icon name="plus" size={22} /> {t("add")}</button></div>
         </form>
 
-        <section className="card">
+        <section className="card admin-sec" id="account">
           <h2>{t("yourAccount")}</h2>
           <div className="peer-row" style={{ borderTop: "none", paddingTop: 0 }}>
             <span className="peer-avatar">{user?.name.slice(0, 1).toUpperCase()}</span>

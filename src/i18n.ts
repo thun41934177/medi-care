@@ -51,6 +51,8 @@ const dict = {
   loading: { en: "Loading...", th: "กำลังโหลด..." },
   account: { en: "Account", th: "บัญชี" },
   accountNote: { en: "Your name and room come from your account.", th: "ชื่อและห้องของคุณมาจากบัญชีของคุณ" },
+  adminHome: { en: "Overview", th: "ภาพรวม" },
+  adminSub: { en: "Everyone's condition, medicines, health and alerts at a glance.", th: "สภาพ ยา สุขภาพ และการแจ้งเหตุของทุกคนในหน้าเดียว" },
   adminConsole: { en: "Administrator", th: "ผู้ดูแลระบบ" },
   residents: { en: "Residents", th: "ผู้ใช้" },
   onlineNow: { en: "Online now", th: "ออนไลน์ตอนนี้" },
