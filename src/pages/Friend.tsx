@@ -11,9 +11,9 @@ export default function Friend() {
       <Link to="/modes" className="change-mode"><Icon name="back" size={18} /> {t("changeMode")}</Link>
       <PageHeader icon="heart" title={t("modeFriend")} color="var(--g-blue)" sub={t("modeFriendDesc")} />
 
-      <Link to="/live" className="tile wide call-tile">
-        <span className="ico"><Icon name="phone" size={34} /></span>
-        <span>{t("callAi")}<small>{t("callAiSub")}</small></span>
+      <Link to="/kumarn?mode=call" className="tile wide call-tile">
+        <span className="ico"><Icon name="kumarn" size={36} /></span>
+        <span>{t("callKumarn")}<small>{t("callAiSub")}</small></span>
       </Link>
 
       <div className="grid2" style={{ marginTop: "1rem" }}>
@@ -25,9 +25,9 @@ export default function Friend() {
           <span className="ico"><Icon name="game" size={32} /></span>
           {t("games")}
         </Link>
-        <Link to="/chat" className="tile" data-tone="blue">
+        <Link to="/kumarn?mode=chat" className="tile" data-tone="blue">
           <span className="ico"><Icon name="chat" size={32} /></span>
-          {t("talk")}
+          {t("chatKumarn")}
         </Link>
       </div>
     </div>

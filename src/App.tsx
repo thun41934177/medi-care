@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, NavLink, Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "./store";
 import { useAuth } from "./lib/auth";
@@ -6,8 +7,6 @@ import Logo from "./components/Logo";
 import type { Key } from "./i18n";
 import Start from "./pages/Start";
 import Home from "./pages/Home";
-import Chat from "./pages/Chat";
-import Live from "./pages/Live";
 import Friend from "./pages/Friend";
 import Activities from "./pages/Activities";
 import Family from "./pages/Family";
@@ -24,10 +23,13 @@ import AdminUser from "./pages/AdminUser";
 import Settings from "./pages/Settings";
 import Games from "./pages/Games";
 import ReminderWatcher from "./lib/ReminderWatcher";
+import KumarnButton from "./components/KumarnButton";
+// The 3D avatar (three.js) is only downloaded when Kumarn is opened
+const Kumarn = lazy(() => import("./pages/Kumarn"));
 
 const TABS: { to: string; icon: IconName; label: Key }[] = [
   { to: "/home", icon: "home", label: "home" },
-  { to: "/chat", icon: "chat", label: "talkShort" },
+  { to: "/kumarn", icon: "kumarn", label: "kumarnNav" },
   { to: "/meds", icon: "pill", label: "meds" },
   { to: "/health", icon: "heart", label: "health" },
   { to: "/games", icon: "game", label: "games" },
@@ -39,7 +41,7 @@ export default function App() {
   const nav = useNavigate();
   const { user, loading } = useAuth();
   const publicPath = loc.pathname === "/" || loc.pathname === "/login" || loc.pathname.startsWith("/join");
-  const showChrome = !!user && !user.isAdmin && !["/", "/home", "/modes", "/sos", "/live", "/login"].includes(loc.pathname) && !loc.pathname.startsWith("/join");
+  const showChrome = !!user && !user.isAdmin && !["/", "/home", "/modes", "/sos", "/live", "/kumarn", "/login"].includes(loc.pathname) && !loc.pathname.startsWith("/join");
   const isHome = ["/home", "/friend", "/activities"].includes(loc.pathname);
 
   if (loading) return <div className="boot">{t("loading")}</div>;
@@ -67,14 +69,17 @@ export default function App() {
         </div>
       )}
       {showChrome && <Sidebar />}
+      {showChrome && <KumarnButton />}
       <div className={showChrome ? "has-chrome" : ""}>
       {showChrome && <PatientBanner />}
       <Routes>
         <Route path="/" element={<Start />} />
         <Route path="/home" element={<Home />} />
         <Route path="/modes" element={<Home change />} />
-        <Route path="/chat" element={<Chat />} />
-        <Route path="/live" element={<Live />} />
+        {/* the old "Talk to AI" and "Call AI friend" pages are now Kumarn's chat and call modes */}
+        <Route path="/chat" element={<Navigate to="/kumarn?mode=chat" replace />} />
+        <Route path="/live" element={<Navigate to="/kumarn?mode=call" replace />} />
+        <Route path="/kumarn" element={<Suspense fallback={<div className="boot">{t("loading")}</div>}><Kumarn /></Suspense>} />
         <Route path="/friend" element={<Friend />} />
         <Route path="/family" element={<Family />} />
         <Route path="/join/:code" element={<Join />} />

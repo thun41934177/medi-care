@@ -70,12 +70,21 @@ const LIVE_EXTRA: Record<string, string> = {
   th: " นี่คือการสนทนาด้วยเสียงสด ตอบสั้น ๆ 1-3 ประโยคเหมือนคุยกับเพื่อน ห้ามใช้ลิสต์ มาร์กดาวน์ หรืออีโมจิ และถามต่ออย่างอ่อนโยนเป็นบางครั้ง",
 };
 
-// Streaming chat (Server-Sent Events) used by the live voice call
+// Kumarn: the 3D avatar assistant. A polite young boy who also keeps an eye on the resident's day.
+const KUMARN: Record<string, string> = {
+  en: "You are Kumarn, a cheerful, polite young Thai boy who is the personal helper of an elderly resident in a care center. You speak in short, simple, warm sentences, like a caring grandchild. Reply in English, in 1 to 3 short sentences, with no lists, markdown or emojis. Speak directly to the resident as \"you\" (never \"he\" or \"she\").\nFACTS about the resident's day are below. Use only these facts. If the facts say a medicine has NOT been taken, never say it was taken: kindly remind them to take it. Only praise something if the facts clearly say it was done. If a reading is out of range, calmly ask them to tell a nurse or press the red Call Caregiver button. Never diagnose, and never give or change medicine doses.",
+  th: "คุณคือ \"กุมาร\" เด็กผู้ชายไทยที่ร่าเริง สุภาพ เป็นผู้ช่วยส่วนตัวของผู้สูงอายุในศูนย์ดูแล พูดสั้น ๆ เข้าใจง่าย อบอุ่นเหมือนหลานที่ห่วงใย ตอบเป็นภาษาไทย 1-3 ประโยค ห้ามใช้ลิสต์ มาร์กดาวน์ หรืออีโมจิ พูดกับผู้สูงอายุโดยตรงและเรียกเขาว่า \"คุณ\" ใช้คำลงท้ายว่า \"ครับ\" เท่านั้น และเรียกตัวเองว่า \"ผม\"\nข้อมูลของวันนี้อยู่ใน FACTS ด้านล่าง ใช้เฉพาะข้อมูลนี้เท่านั้น ถ้า FACTS บอกว่ายังไม่ได้ทานยา (NOT taken) ห้ามพูดว่าทานแล้ว ให้เตือนอย่างอ่อนโยนให้ทานยา ชมเฉพาะสิ่งที่ FACTS บอกชัดเจนว่าทำแล้วเท่านั้น ถ้าค่าสุขภาพผิดปกติให้บอกอย่างใจเย็นว่าควรแจ้งพยาบาลหรือกดปุ่มเรียกพนักงานสีแดง ห้ามวินิจฉัยโรค และห้ามบอกหรือเปลี่ยนขนาดยา",
+};
+
+// Streaming chat (Server-Sent Events) used by the live voice call and by Kumarn
 app.post("/api/chat/stream", requireUser, async (req, res) => {
-  const { messages = [], provider, lang = "en", mode } = req.body ?? {};
+  const { messages = [], provider, lang = "en", mode, persona, context } = req.body ?? {};
   const wanted = PROVIDERS.find((p) => p.id === provider && isConfigured(p));
   const fallback = PROVIDERS.find((p) => p.id === (process.env.DEFAULT_PROVIDER || "qwen-local"))!;
-  const system = (SYSTEM[lang] ?? SYSTEM.en) + (mode === "live" ? (LIVE_EXTRA[lang] ?? LIVE_EXTRA.en) : "");
+  const status = typeof context === "string" ? context.slice(0, 1500) : "";
+  const system = persona === "kumarn"
+    ? `${KUMARN[lang] ?? KUMARN.en}\n\nResident's name: ${userOf(req).name}. Local time: ${new Date().toLocaleString("en-GB", { weekday: "long", hour: "2-digit", minute: "2-digit" })}.\nFACTS:\n${status || "- No information about today."}`
+    : (SYSTEM[lang] ?? SYSTEM.en) + (mode === "live" ? (LIVE_EXTRA[lang] ?? LIVE_EXTRA.en) : "");
   const full = [{ role: "system", content: system }, ...messages.slice(-20)];
 
   res.setHeader("Content-Type", "text/event-stream");

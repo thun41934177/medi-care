@@ -2,7 +2,7 @@
 
 A web app (installable as a PWA) for care centers and homes. Residents sign in on a tablet and get:
 
-- **AI friend** — chat or hands-free **voice conversation**, powered by **Qwen** running locally (no cloud, no per-use cost). English and Thai.
+- **Kumarn, the AI helper** — a 3D avatar you can **call** (hands-free voice) or **chat** with, powered by **Qwen** running locally (no cloud, no per-use cost). English and Thai. He also keeps an eye on the resident's medicines and health readings.
 - **Medicine reminders** with a full-screen alarm and spoken prompt.
 - **Health log** — blood pressure, sugar, sleep, mood, with warnings for out-of-range values.
 - **SOS** — one big button that alerts the administrator.
@@ -226,7 +226,7 @@ Useful commands: `journalctl -u medicare -f` (live log), `sudo systemctl restart
 
 1. On the iPad, open `http://<pi-address>:3001` (or `http://medicare.local:3001`).
 2. Tap **Get Started** and sign in as **`admin`** with the `ADMIN_PASSWORD` you set. You land on the administrator dashboard. Change the password there.
-3. Sign out, then **Create account** as a resident and try **Talk to AI** and **Call AI friend**. Back as `admin` you will see that resident on the dashboard.
+3. Sign out, then **Create account** as a resident and open **Kumarn** and try both **Call** and **Chat**. Back as `admin` you will see that resident on the dashboard.
 
 Your Pi is now the care center's server. See [section 4](#4-open-it-from-an-ipad-or-phone) for tablets and [section 5](#5-accounts-sos-and-family-video-calls) for accounts.
 
@@ -314,6 +314,7 @@ A 4 GB Pi 5 runs the app well if you use a **small AI model**. The app itself is
 - **Chats are private.** What a resident says to the AI is not stored on the server and the administrator cannot read it.
 - **Residents' data** also stays on their own device. Each person has a separate local store on a shared tablet.
 - **SOS.** Pressing SOS saves an alert on the server. The administrator sees it at the top of the dashboard and taps **Acknowledge**. An optional webhook can forward it (`SOS_WEBHOOK_URL`).
+- **Kumarn (AI helper).** The AI assistant, shown as a 3D avatar (the *Kumarn* card on Select Mode, the Kumarn tab, or the round Kumarn button on every resident page). It replaces the old *Call AI friend* and *Talk to AI* screens: one conversation with a **Call** mode (hands-free voice) and a **Chat** mode (messages, typing or dictating). He blinks, smiles and waves, and keeps an eye on the resident's day on their own device: missed medicines, out-of-range readings (same limits as the dashboard), a sad mood, no health check or game today. The button shows a red number when something needs attention. His warnings are worked out from the data, not by the AI, so they are always exact; his free conversation comes from the chosen AI model (Qwen 7B's Thai is weaker, so pick a stronger model for Thai if you can). The avatar file is **not in Git** (its license does not allow redistribution): copy `Kumarn.vrm` into `public/models/` before `npm run build`. Model © 2026 Pakasit Kohkayasit, personal non-profit use only.
 - **Family & Friends.** Under *Anti-loneliness → Family & Friends* the resident gets an invite link. Relatives open it on their phone, type their name and can message and video-call. They do **not** need an account (see the HTTPS note above for video).
 
 ## 6. Settings (.env)
@@ -399,7 +400,7 @@ server/
   robot/adapter.ts  robot bridge
   data/             accounts, sessions, alerts (created at run time, not in Git)
 src/
-  pages/            Start, Login, Select Mode, Chat, Live call, Meds, Health, Games, Family, SOS, Settings, Admin, AdminUser
+  pages/            Start, Login, Select Mode, Kumarn (AI call + chat), Meds, Health, Games, Family, SOS, Settings, Admin, AdminUser
   components/       Sidebar, banner, icons, call screen, ...
   lib/              speech (voices), auth, family room / WebRTC
   games/            the four brain games

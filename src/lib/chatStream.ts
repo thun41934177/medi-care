@@ -3,6 +3,10 @@ export interface StreamArgs {
   provider?: string;
   lang: string;
   mode?: "live";
+  /** "kumarn" uses the 3D avatar assistant's personality */
+  persona?: "kumarn";
+  /** Short summary of the resident's day (from lib/watch) that Kumarn may mention */
+  context?: string;
 }
 
 /** Reads the server's SSE stream and calls onDelta for every piece of text. */

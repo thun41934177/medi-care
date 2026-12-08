@@ -38,6 +38,11 @@ export default function Activities() {
         </div>
       </Link>
 
+      <Link to="/kumarn?mode=chat" className="tile wide kumarn-tile" style={{ marginTop: "1rem" }}>
+        <span className="ico"><Icon name="kumarn" size={36} /></span>
+        <span>{t("kumarnTile")}<small>{t("kumarnTileSub")}</small></span>
+      </Link>
+
       <div className="grid2" style={{ marginTop: "1rem" }}>
         <Link to="/meds" className="tile" data-tone="purple">
           <span className="ico"><Icon name="pill" size={32} /></span>{t("meds")}
