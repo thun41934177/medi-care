@@ -4,7 +4,7 @@ import { useApp } from "../store";
 import { useAuth } from "../lib/auth";
 import PageHeader from "../components/PageHeader";
 import Icon from "../components/Icon";
-import { voicesFor, getVoicePref, setVoicePref, getRate, setRate, speak, onVoicesChanged, pickVoice, getEngine, setEngine, getServerVoices } from "../lib/speech";
+import { voicesFor, getVoicePref, setVoicePref, getRate, setRate, speak, onVoicesChanged, pickVoice, getEngine, setEngine, getServerVoices, onServerVoices } from "../lib/speech";
 
 export default function Settings() {
   const { t, lang, name, room, provider, scale, autoSpeak, set } = useApp();
@@ -23,6 +23,7 @@ export default function Settings() {
     fetch("/api/network").then((r) => r.json()).then((d) => { if (d.ips?.length) setShare(`http://${d.ips[0]}:${d.port}`); }).catch(() => {});
     return onVoicesChanged(() => bump((n) => n + 1));
   }, []);
+  useEffect(() => onServerVoices(() => bump((n) => n + 1)), []);
 
   const voices = voicesFor(lang);
   const current = getVoicePref(lang);

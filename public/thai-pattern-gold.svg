@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="139" viewBox="0 0 150 139">
+  <g fill="none" stroke="#e2c35a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M75 0 L150 69.5 L75 139 L0 69.5 Z" opacity=".42"/>
+    <path d="M75 21 L132 69.5 L75 118 L18 69.5 Z" opacity=".26"/>
+    <path d="M75 44 C87 57 87 82 75 95 C63 82 63 57 75 44 Z" opacity=".82"/>
+    <path d="M50 69.5 C63 57 87 57 100 69.5 C87 82 63 82 50 69.5 Z" opacity=".58"/>
+    <path d="M62 56 C70 64 80 64 88 56" opacity=".55"/>
+    <path d="M62 83 C70 75 80 75 88 83" opacity=".55"/>
+    <circle cx="75" cy="69.5" r="4.6" opacity=".9"/>
+    <path d="M0 0 C19 6 28 19 25 36 C12 31 4 19 0 0 Z" opacity=".7"/>
+    <path d="M150 0 C131 6 122 19 125 36 C138 31 146 19 150 0 Z" opacity=".7"/>
+    <path d="M0 139 C19 133 28 120 25 103 C12 108 4 120 0 139 Z" opacity=".7"/>
+    <path d="M150 139 C131 133 122 120 125 103 C138 108 146 120 150 139 Z" opacity=".7"/>
+    <circle cx="0" cy="0" r="3.6" opacity=".8"/>
+    <circle cx="150" cy="0" r="3.6" opacity=".8"/>
+    <circle cx="0" cy="139" r="3.6" opacity=".8"/>
+    <circle cx="150" cy="139" r="3.6" opacity=".8"/>
+  </g>
+</svg>
