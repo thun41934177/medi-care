@@ -5,7 +5,10 @@ import { AppProvider } from "./store";
 import App from "./App";
 import { RoomProvider } from "./lib/room";
 import { AuthProvider } from "./lib/auth";
+import { registerChunkRecovery } from "./lib/chunkRecovery";
 import "./styles.css";
+
+registerChunkRecovery();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

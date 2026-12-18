@@ -24,7 +24,7 @@ export default function Sidebar() {
     <aside className="sidebar">
       <Link to="/home" className="side-brand">
         <Logo size={34} color="#e2c35a" />
-        <span>MEDICARE</span>
+        <span>KUMARN</span>
       </Link>
 
       <nav className="side-nav">

@@ -17,6 +17,7 @@
     "dexie": "^4.0.8",
     "dotenv": "^16.4.5",
     "express": "^4.21.0",
+    "msedge-tts": "^2.1.1",
     "qrcode": "^1.5.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

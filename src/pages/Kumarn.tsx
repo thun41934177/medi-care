@@ -2,7 +2,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useApp } from "../store";
 import { useAuth } from "../lib/auth";
-import { speak, speakChunk, cleanForSpeech, listen, canListen, looksLikeEmergency, stopSpeaking, isSpeaking } from "../lib/speech";
+import { speak, speakChunk, cleanForSpeech, readableReply, speechCut, listen, canListen, looksLikeEmergency, stopSpeaking, isSpeaking, markSpeechTail } from "../lib/speech";
 import { streamChat } from "../lib/chatStream";
 import { watchResident, tidyReply, attentionCount, Watch } from "../lib/watch";
 import KumarnAvatar, { Mood } from "../components/KumarnAvatar";
@@ -57,6 +57,9 @@ const T = {
 const robot = (emotion: string) =>
   fetch("/api/robot", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "face", emotion }) }).catch(() => {});
 
+/** A playful message makes Kumarn laugh out loud for a moment. */
+const PLAYFUL = /\b(haha+|hehe+|lol|lmao|funny|joke)\b|555|😂|🤣|ตลก|ขำ|ฮา/i;
+
 export default function Kumarn() {
   const { lang, provider, autoSpeak, set } = useApp();
   const { user } = useAuth();
@@ -68,6 +71,8 @@ export default function Kumarn() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [mood, setMood] = useState<Mood>("relaxed");
   const [wave, setWave] = useState(0);
+  const [laugh, setLaugh] = useState(0);
+  const [clap, setClap] = useState(0);
   const [watch, setWatch] = useState<Watch | null>(null);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [interim, setInterim] = useState("");
@@ -105,12 +110,36 @@ export default function Kumarn() {
     msgsRef.current = a;
     setMsgs(a);
   };
-  useEffect(() => { listEnd.current?.scrollIntoView({ block: "end" }); }, [msgs, interim, mode]);
+  useEffect(() => {
+    let dead = false;
+    const box = listEnd.current?.parentElement;
+    const scroll = () => { if (!dead) listEnd.current?.scrollIntoView({ block: "end" }); };
+    const pinTop = () => {
+      if (dead) return;
+      // a very first, long greeting reads better from its start than from its end
+      const first = box?.querySelector<HTMLElement>(".kn-msg");
+      if (msgs.length === 1 && first && box && first.offsetHeight > box.clientHeight) first.scrollIntoView({ block: "start" });
+      else scroll();
+    };
+    // wait for the bubble (and the web font) to get its real height before pinning
+    const raf = requestAnimationFrame(pinTop);
+    const t = setTimeout(pinTop, 120);
+    document.fonts?.ready.then(pinTop).catch(() => {});
+    return () => { dead = true; cancelAnimationFrame(raf); clearTimeout(t); };
+  }, [msgs, interim, mode]);
 
   /* ---------- monitoring: re-check the resident's day every 30 s ---------- */
   useEffect(() => {
     active.current = true;
-    const refresh = () => watchResident(L).then((w) => { if (active.current) setWatch(w); }).catch(() => {});
+    const read = () => watchResident(L)
+      .then((w) => { if (active.current) setWatch(w); return true; })
+      .catch(() => false);
+    const refresh = () => {
+      read().then((ok) => {
+        // The very first read can happen while the local database is still opening.
+        if (ok === false && active.current) setTimeout(() => { if (active.current) read(); }, 1200);
+      });
+    };
     refresh();
     const id = setInterval(refresh, 30_000);
     const giveUp = setTimeout(() => setReady(true), 8000); // greet even if the 3D model is slow or fails
@@ -128,12 +157,28 @@ export default function Kumarn() {
 
   // Greet once, then bring up anything new that needs attention
   useEffect(() => {
-    if (!watch || !ready) return;
+    if (!ready) return;
+    if (!watch) {
+      // Local data did not arrive: still say hello rather than showing an empty page.
+      if (greeted.current) return;
+      const id = setTimeout(() => {
+        if (!active.current || greeted.current) return;
+        greeted.current = true;
+        setWave((w) => w + 1);
+        say(`${T.hello[L](name)} ${T.allGood[L]}`, "happy");
+      }, 1200);
+      return () => clearTimeout(id);
+    }
     const important = watch.notices.filter((n) => (n.level === "urgent" || n.level === "check") && !told.current.has(n.id));
     if (!greeted.current) {
       greeted.current = true;
       important.forEach((n) => told.current.add(n.id));
       setWave((w) => w + 1);
+      // Once the wave has finished, a little clap when there is nothing to worry
+      // about — a cheerful "all good today" welcome. Skipped for notices.
+      if (!important.length) {
+        setTimeout(() => { if (active.current) setClap((c) => c + 1); }, 3800);
+      }
       const lines = [T.hello[L](name), ...(important.length ? important.slice(0, 2).map((n) => n.text) : [T.allGood[L]])];
       say(lines.join(" "), important.some((n) => n.level === "urgent") ? "sad" : "happy");
       return;
@@ -236,6 +281,7 @@ export default function Kumarn() {
     if (!text) return;
     const urgentWords = looksLikeEmergency(text);
     if (urgentWords) setEmergency(true);
+    if (PLAYFUL.test(text)) setLaugh((v) => v + 1);
     const g = ++gen.current;
     rec.current?.abort();
     stopSpeaking();
@@ -253,23 +299,26 @@ export default function Kumarn() {
     const speaking = voiceOn();
     let full = "", buffer = "", pending = 0, done = false;
     const finishIfDone = () => { if (done && pending === 0) afterSpeaking(g); };
-    const enqueue = (chunk: string) => {
+    const enqueue = (chunk: string, last = false) => {
       const c = cleanForSpeech(tidyReply(chunk, L));
       if (!c) return;
       pending++;
       if (gen.current === g) { setPhase("speaking"); setMood(urgentWords ? "sad" : "happy"); robot("happy"); }
-      speakChunk(c, L, () => { if (gen.current !== g) return; pending--; finishIfDone(); });
+      speakChunk(c, L, () => { if (gen.current !== g) return; pending--; finishIfDone(); }, last);
     };
     const flush = (final: boolean) => {
+      const pieces: string[] = [];
       for (;;) {
-        const m = /[.!?。！？]+(\s+|$)|\n+/.exec(buffer);
-        let cut = m ? m.index + m[0].length : -1;
-        if (cut < 0 && buffer.length > 70) { const i = buffer.indexOf(" ", 50); if (i > 0) cut = i + 1; } // Thai: cut at a space
-        if (cut < 0) break;
-        enqueue(buffer.slice(0, cut));
+        const cut = speechCut(buffer);
+        if (cut <= 0) break;
+        pieces.push(buffer.slice(0, cut));
         buffer = buffer.slice(cut);
       }
-      if (final && buffer.trim()) { enqueue(buffer); buffer = ""; }
+      if (final && buffer.trim()) { pieces.push(buffer); buffer = ""; }
+      // Only the very last piece settles the body back to rest, so he keeps
+      // gesturing naturally through a long answer.
+      pieces.forEach((p, i) => enqueue(p, final && i === pieces.length - 1));
+      return pieces.length;
     };
     try {
       await streamChat(
@@ -277,17 +326,17 @@ export default function Kumarn() {
         (d) => {
           if (gen.current !== g) return;
           full += d;
-          update(at, tidyReply(full, L));
+          update(at, tidyReply(readableReply(full), L));
           if (speaking) { buffer += d; flush(false); } else setMood("happy");
         },
         ac.current.signal
       );
     } catch {
-      if (gen.current !== g) { if (full) update(at, tidyReply(full, L)); return; } // interrupted: keep what was said
+      if (gen.current !== g) { if (full) update(at, tidyReply(readableReply(full), L)); return; } // interrupted: keep what was said
       if (!full) { full = T.error[L]; buffer = full; }
     }
     if (gen.current !== g) return;
-    full = tidyReply(full, L);
+    full = tidyReply(readableReply(full), L);
     update(at, full);
     if (urgentWords) push({ role: "assistant", content: T.help[L], notice: true });
     if (!speaking) {
@@ -295,7 +344,8 @@ export default function Kumarn() {
       setTimeout(() => { if (gen.current === g) setMood("relaxed"); }, 2500);
       return;
     }
-    flush(true);
+    const added = flush(true);
+    if (!added && pending > 0) markSpeechTail(); // the last sentence was already sent while streaming
     done = true;
     if (pending === 0) afterSpeaking(g);
   }
@@ -337,7 +387,7 @@ export default function Kumarn() {
 
       <div className="kumarn-main">
         <div className={`kumarn-avatar ${phase}`} onClick={mode === "call" ? interrupt : undefined}>
-          <KumarnAvatar url={MODEL_URL} mood={mood} listening={phase === "listening"} wave={wave} onLoaded={() => setReady(true)} />
+          <KumarnAvatar url={MODEL_URL} mood={mood} listening={phase === "listening"} wave={wave} laugh={laugh} clap={clap} onLoaded={() => setReady(true)} />
           {mode === "call" && (status || lastAi || interim) && (
             <div className="kumarn-caps">
               {status && <span className={`kn-status ${phase}`}>{status}</span>}
@@ -365,7 +415,7 @@ export default function Kumarn() {
           {mode === "chat" && (
             <div className="kn-msgs" aria-live="polite">
               {msgs.map((m, i) => (
-                <div key={i} className={`kn-msg ${m.role}${m.notice ? " notice" : ""}`}>
+                <div key={i} className={`kn-msg ${m.role}${m.notice ? " kn-notice" : ""}`}>
                   {m.role === "assistant" && <span className="kn-av"><Icon name="kumarn" size={22} /></span>}
                   <div className="kn-bubble">
                     {m.content || <span className="kn-dots"><i /><i /><i /></span>}

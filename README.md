@@ -1,4 +1,6 @@
-# Medicare — care companion for older adults
+# Kumarn — care companion for older adults
+
+> The app is named **Kumarn**, after its AI helper. (It was previously called Medicare.)
 
 A web app (installable as a PWA) for care centers and homes. Residents sign in on a tablet and get:
 
@@ -114,7 +116,7 @@ sudo apt install -y nodejs
 node -v && npm -v      # should print v22.x and 10.x
 ```
 
-- `espeak-ng` gives the server an offline **Thai and English voice**.
+- `espeak-ng` is only the fallback voice: by default the server speaks with the free **Microsoft neural voices** over the internet (no key needed), which sound much more natural. `espeak-ng` keeps a voice working offline.
 - `avahi-daemon` lets tablets use `http://medicare.local:3001` instead of a number.
 
 ### Step 4 — Install Ollama and a Qwen model
@@ -233,7 +235,7 @@ Your Pi is now the care center's server. See [section 4](#4-open-it-from-an-ipad
 ### Raspberry Pi notes
 
 - **Speed.** The AI runs on the Pi's CPU. The first answer after a pause can take several seconds (the model loads into memory). Smaller models answer much faster. Keep the Pi cool and use a good power supply.
-- **Voice.** On Linux the server uses `espeak-ng`: clear and offline, but more robotic than a Mac voice. On iPad/Mac the app can use the device's own voice instead: *Settings → AI voice → Voice source → Browser voice*.
+- **Voice.** The server speaks with the free **Microsoft neural voices** (internet needed): Thai `th-TH-NiwatNeural` with a slight lift for Kumarn's teenage voice, English `en-US-BrianNeural` (a young man). If the internet is down it falls back to the computer's own voice (`espeak-ng` on Linux, `say` on macOS). With a Botnoi Voice key, Thai uses **Botnoi V4**, which can also laugh and pause on cue (`[laughter]`, `delay{1}`). Choose a different source in *Settings → AI voice → Voice source*.
 - **Memory.** Run only one model at a time. Check with `ollama ps`, free memory with `free -h`.
 - **Storage.** Models live in `~/.ollama` (`qwen2.5:3b` ≈ 2 GB, `7b` ≈ 4.7 GB).
 
@@ -331,6 +333,10 @@ Copy `.env.example` to `.env` and edit. Restart the server after changes.
 | `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `DASHSCOPE_API_KEY` | optional cloud models (they appear in *Settings → Choose AI* once a key is set; these send conversations to that provider) |
 | `SOS_WEBHOOK_URL` | forward SOS alerts to Slack/another service |
 | `ROBOT_MODE`, `ROBOT_WS_URL` | robot bridge (see section 9) |
+| `KUMARN_VOICE_TH`, `KUMARN_VOICE_EN` | the Microsoft neural voices for Kumarn (default `th-TH-NiwatNeural`, `en-US-BrianNeural`) |
+| `KUMARN_PITCH_TH`, `KUMARN_PITCH_EN` | pitch adjustment: `+14Hz` lifts the Thai voice to ≈142 Hz, close to the English voice (≈151 Hz) while staying natural; larger values sound childlike, negative values deeper |
+| `KUMARN_SPEED_TH` | small Thai pace multiplier so the Thai voice has the same energy as English (default `1.04`) |
+| `BOTNOI_TOKEN`, `BOTNOI_SPEAKER` | optional Botnoi Voice V4 key for Thai (free Microsoft voices are used when empty) |
 
 Other models can be added in `server/ai/providers.ts`.
 
@@ -365,7 +371,7 @@ tar czf medicare-backup-$(date +%F).tar.gz server/data
 | A Mac that goes to sleep | The server disappears when the Mac sleeps. Keep it awake (`caffeinate -di`) or use the Pi. |
 | "AI is not available" | `ollama list` shows your model? `QWEN_MODEL` in `.env` matches it exactly? Ollama running (`systemctl status ollama`)? |
 | AI is very slow on the Pi | Use a smaller model (`qwen2.5:3b` or `1.5b`), set `QWEN_MODEL`, restart. Check cooling and power. |
-| No Thai/English voice from the server | Linux: `sudo apt install espeak-ng` then restart. Mac: voices come from System Settings → Accessibility → Spoken Content. |
+| No Thai/English voice from the server | The free Microsoft voices need internet. Offline, Linux needs `sudo apt install espeak-ng`; macOS uses its system voices (System Settings → Accessibility → Spoken Content). With a Botnoi key, check `BOTNOI_TOKEN` in `.env` and restart. |
 | Microphone / voice input does not work | Use Chrome or Safari on the tablet and allow the microphone. It needs internet. It does not work in Chromium on the Pi. |
 | Video call fails | Needs HTTPS (see section 4). Both people must allow camera and microphone. |
 | Forgot a resident's password | Sign in as `admin`, open the resident, and set a new password. |
@@ -395,7 +401,7 @@ server/
   auth.ts           sign up / sign in / sessions
   admin.ts          administrator dashboard data, resident activity reporting
   activity.ts       SOS alert storage
-  tts.ts            offline voice (macOS `say`, Linux `espeak-ng`)
+  tts.ts            voice: Botnoi V4 (optional key), free Microsoft neural voices, offline fallback
   ai/providers.ts   AI models (Qwen via Ollama, optional cloud models)
   robot/adapter.ts  robot bridge
   data/             accounts, sessions, alerts (created at run time, not in Git)

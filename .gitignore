@@ -5,3 +5,8 @@ server/data
 
 # 3D avatar models: their licenses do not allow redistribution, so keep them out of Git
 public/models/*.vrm
+/Kumarn.vrm
+
+# local logs and design documents
+*.log
+/Medicare-Project.pdf

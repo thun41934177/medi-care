@@ -8,7 +8,7 @@ export interface AuthUser { id: string; username: string; name: string; room: st
 interface Ctx {
   user: AuthUser | null;
   loading: boolean;
-  login: (username: string, password: string) => Promise<string>; // returns an error message, or "" when it worked
+  login: (username: string, password: string, asAdmin?: boolean) => Promise<string>; // returns an error message, or "" when it worked
   signup: (v: { name: string; username: string; password: string; room: string }) => Promise<string>;
   logout: () => Promise<void>;
 }
@@ -73,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value: Ctx = {
     user, loading,
-    login: (username, password) => send("/api/auth/login", { username, password }),
+    login: (username, password, asAdmin = false) => send("/api/auth/login", { username, password, asAdmin }),
     signup: (v) => send("/api/auth/signup", v),
     logout: async () => { stopSpeaking(); await fetch("/api/auth/logout", { method: "POST" }).catch(() => {}); apply(null); },
   };

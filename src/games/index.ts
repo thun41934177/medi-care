@@ -5,15 +5,25 @@ import ColorMatch from "./ColorMatch";
 import MathQuiz from "./MathQuiz";
 import MemoryCards from "./MemoryCards";
 import Pattern from "./Pattern";
+import OddOne from "./OddOne";
+import Count from "./Count";
+import Order from "./Order";
+import WordMatch from "./WordMatch";
+import Dominoes from "./Dominoes";
 
 export type Level = "easy" | "medium" | "hard";
 export interface GameProps { level: Level; onFinish: (score: number, total: number) => void }
 
-export const GAMES: { id: string; ico: IconName; title: Key; Comp: ComponentType<GameProps> }[] = [
-  { id: "color", ico: "palette", title: "colorMatch", Comp: ColorMatch },
-  { id: "math", ico: "calc", title: "mathQuiz", Comp: MathQuiz },
-  { id: "memory", ico: "cards", title: "memory", Comp: MemoryCards },
-  { id: "pattern", ico: "trend", title: "pattern", Comp: Pattern },
+export const GAMES: { id: string; ico: IconName; title: Key; desc: Key; Comp: ComponentType<GameProps> }[] = [
+  { id: "color", ico: "palette", title: "colorMatch", desc: "colorMatchDesc", Comp: ColorMatch },
+  { id: "math", ico: "calc", title: "mathQuiz", desc: "mathQuizDesc", Comp: MathQuiz },
+  { id: "memory", ico: "cards", title: "memory", desc: "memoryDesc", Comp: MemoryCards },
+  { id: "pattern", ico: "trend", title: "pattern", desc: "patternDesc", Comp: Pattern },
+  { id: "odd", ico: "star", title: "oddOne", desc: "oddOneDesc", Comp: OddOne },
+  { id: "count", ico: "plus", title: "countGame", desc: "countGameDesc", Comp: Count },
+  { id: "order", ico: "clock", title: "orderGame", desc: "orderGameDesc", Comp: Order },
+  { id: "word", ico: "globe", title: "wordMatch", desc: "wordMatchDesc", Comp: WordMatch },
+  { id: "domino", ico: "domino", title: "dominoes", desc: "dominoesDesc", Comp: Dominoes },
 ];
 
 export const ROUNDS = 5;

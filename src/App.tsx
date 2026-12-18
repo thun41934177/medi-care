@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { Routes, Route, NavLink, Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "./store";
 import { useAuth } from "./lib/auth";
@@ -24,8 +24,10 @@ import Settings from "./pages/Settings";
 import Games from "./pages/Games";
 import ReminderWatcher from "./lib/ReminderWatcher";
 import KumarnButton from "./components/KumarnButton";
+import ErrorBoundary from "./components/ErrorBoundary";
+import { lazyRoute } from "./lib/lazyRoute";
 // The 3D avatar (three.js) is only downloaded when Kumarn is opened
-const Kumarn = lazy(() => import("./pages/Kumarn"));
+const Kumarn = lazyRoute(() => import("./pages/Kumarn"));
 
 const TABS: { to: string; icon: IconName; label: Key }[] = [
   { to: "/home", icon: "home", label: "home" },
@@ -40,7 +42,7 @@ export default function App() {
   const loc = useLocation();
   const nav = useNavigate();
   const { user, loading } = useAuth();
-  const publicPath = loc.pathname === "/" || loc.pathname === "/login" || loc.pathname.startsWith("/join");
+  const publicPath = loc.pathname === "/" || loc.pathname === "/login" || loc.pathname === "/admin/login" || loc.pathname.startsWith("/join");
   const showChrome = !!user && !user.isAdmin && !["/", "/home", "/modes", "/sos", "/live", "/kumarn", "/login"].includes(loc.pathname) && !loc.pathname.startsWith("/join");
   const isHome = ["/home", "/friend", "/activities"].includes(loc.pathname);
 
@@ -58,7 +60,7 @@ export default function App() {
       {showChrome && (
         <div className="appbar">
           {!isHome && <button className="icon-btn" onClick={() => nav(-1)} aria-label={t("back")}><Icon name="back" /></button>}
-          <span className="brandmark"><Logo size={28} color="#0b4a32" /><span className="bm-text">MEDICARE</span></span>
+          <span className="brandmark"><Logo size={28} color="#0b4a32" /><span className="bm-text">KUMARN</span></span>
           <span className="grow" />
           <div className="seg">
             <button className={lang === "en" ? "primary" : ""} onClick={() => set({ lang: "en" })}>EN</button>
@@ -69,9 +71,10 @@ export default function App() {
         </div>
       )}
       {showChrome && <Sidebar />}
-      {showChrome && <KumarnButton />}
+      {showChrome && loc.pathname !== "/games" && <KumarnButton />}
       <div className={showChrome ? "has-chrome" : ""}>
       {showChrome && <PatientBanner />}
+      <ErrorBoundary key={loc.pathname}>
       <Routes>
         <Route path="/" element={<Start />} />
         <Route path="/home" element={<Home />} />
@@ -89,11 +92,13 @@ export default function App() {
         <Route path="/games" element={<Games />} />
         <Route path="/sos" element={<Sos />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/admin/login" element={<Login admin />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/admin/users/:id" element={<AdminUser />} />
         <Route path="/staff" element={<Navigate to={user?.isAdmin ? "/admin" : "/home"} replace />} />
         <Route path="/settings" element={<Settings />} />
       </Routes>
+      </ErrorBoundary>
       </div>
       {showChrome && (
         <>
