@@ -34,7 +34,7 @@ export default function Join() {
         <div className="login-top">{langSwitch("lang-light")}</div>
         <form className="login-card" onSubmit={join}>
           <div className="sawasdee dark">สวัสดี · ยินดีต้อนรับ</div>
-          <div className="login-brand"><Logo size={44} color="#0b4a32" /><span>KUMARN</span></div>
+          <div className="login-brand"><Logo size={44} color="#0b4a32" /><span>MEDICARE</span></div>
           <h1>{t("joinTitle")}</h1>
           <p className="muted">{t("joinHelp")}</p>
           <label>{t("yourName")}</label>
@@ -49,7 +49,7 @@ export default function Join() {
   return (
     <div className="join-page">
       <header className="join-bar">
-        <span className="brandmark"><Logo size={28} color="#e2c35a" /><span>KUMARN</span></span>
+        <span className="brandmark"><Logo size={28} color="#e2c35a" /><span>MEDICARE</span></span>
         {langSwitch("lang-dark")}
       </header>
       <main className="join-main">

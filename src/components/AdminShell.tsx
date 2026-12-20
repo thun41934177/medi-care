@@ -43,7 +43,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     <>
       {/* phones: top bar */}
       <div className="appbar admin-top">
-        <Link to="/admin" className="brandmark"><Logo size={28} color="#0b4a32" /><span className="bm-text">KUMARN</span></Link>
+        <Link to="/admin" className="brandmark"><Logo size={28} color="#0b4a32" /><span className="bm-text">MEDICARE</span></Link>
         <span className="grow" />
         {langSwitch("seg", "primary")}
         <button className="small" onClick={logout}>{t("signOut")}</button>
@@ -53,7 +53,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       <aside className="sidebar">
         <Link to="/admin" className="side-brand">
           <Logo size={34} color="#e2c35a" />
-          <span>KUMARN</span>
+          <span>MEDICARE</span>
         </Link>
         <div className="side-role">{t("adminConsole")}</div>
         <nav className="side-nav">

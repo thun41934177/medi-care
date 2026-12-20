@@ -32,7 +32,7 @@ export default function Family() {
     try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* ignore */ }
   }
   async function share() {
-    try { await navigator.share?.({ title: "Kumarn", text: t("inviteText"), url: link }); } catch { /* cancelled */ }
+    try { await navigator.share?.({ title: "Medicare", text: t("inviteText"), url: link }); } catch { /* cancelled */ }
   }
 
   return (

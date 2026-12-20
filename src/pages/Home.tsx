@@ -2,9 +2,8 @@ import { Link, Navigate } from "react-router-dom";
 import { useApp, localDate, Mode } from "../store";
 import { useAuth } from "../lib/auth";
 import Icon, { IconName } from "../components/Icon";
-import { ModesArt } from "../components/ThaiArt";
 
-/** "Select Mode" screen with a modern Thai vector banner. */
+/** "Select Mode" screen, built from design picture 2 (public/modes.jpg is the photo cut from it). */
 export default function Home({ change = false }: { change?: boolean }) {
   const { t, lang, name, set, mode, modeDay } = useApp();
   const { logout } = useAuth();
@@ -36,7 +35,7 @@ export default function Home({ change = false }: { change?: boolean }) {
           <h1 className="modes-title">{t("selectMode")}</h1>
           <p className="modes-hello">{hello}, <b>{name}</b></p>
         </div>
-        <div className="modes-art" aria-hidden="true"><ModesArt /></div>
+        <img className="modes-photo" src="/modes.jpg" alt="" />
       </div>
 
       <div className="mode-cards">

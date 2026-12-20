@@ -13,9 +13,9 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
       },
       manifest: {
-        name: "Kumarn",
-        short_name: "Kumarn",
-        description: "Kumarn — a Thai-style care companion for older adults",
+        name: "Medicare",
+        short_name: "Medicare",
+        description: "Companion app for elderly care",
         theme_color: "#0b4a32",
         background_color: "#0b4a32",
         display: "standalone",

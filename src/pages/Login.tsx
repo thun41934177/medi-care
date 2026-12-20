@@ -43,7 +43,7 @@ export default function Login({ admin = false }: { admin?: boolean }) {
 
       <form className="login-card" onSubmit={submit}>
         <div className="sawasdee dark">สวัสดี · ยินดีต้อนรับ</div>
-        <div className="login-brand"><Logo size={44} color="#0b4a32" /><span>KUMARN</span></div>
+        <div className="login-brand"><Logo size={44} color="#0b4a32" /><span>MEDICARE</span></div>
 
         {admin ? (
           <div className="role-badge"><span>STAFF</span></div>
