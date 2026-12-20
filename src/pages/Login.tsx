@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useApp } from "../store";
 import { useAuth } from "../lib/auth";
 import Logo from "../components/Logo";
 
-/** Sign in, or create a new account. */
-export default function Login() {
+/** Two separate doors: residents sign in (or create an account), administrators sign in on their own page. */
+export default function Login({ admin = false }: { admin?: boolean }) {
   const { t, lang, set } = useApp();
   const { user, loading, login, signup } = useAuth();
   const [mode, setMode] = useState<"in" | "up">("in");
@@ -20,14 +20,14 @@ export default function Login() {
 
   if (!loading && user) return <Navigate to={user.isAdmin ? "/admin" : "/home"} replace />;
 
-  const up = mode === "up";
+  const up = !admin && mode === "up"; // only residents can create an account
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     if (up && password !== confirm) return setError(t("pwMismatch"));
     setBusy(true);
-    const err = up ? await signup({ name, username, password, room }) : await login(username, password);
+    const err = up ? await signup({ name, username, password, room }) : await login(username, password, admin);
     setBusy(false);
     if (err) setError(err);
   }
@@ -45,13 +45,17 @@ export default function Login() {
         <div className="sawasdee dark">สวัสดี · ยินดีต้อนรับ</div>
         <div className="login-brand"><Logo size={44} color="#0b4a32" /><span>MEDICARE</span></div>
 
-        <div className="seg tabs2" role="tablist">
-          <button type="button" className={!up ? "primary" : ""} onClick={() => { setMode("in"); setError(""); }}>{t("signIn")}</button>
-          <button type="button" className={up ? "primary" : ""} onClick={() => { setMode("up"); setError(""); }}>{t("createAccount")}</button>
-        </div>
+        {admin ? (
+          <div className="role-badge"><span>STAFF</span></div>
+        ) : (
+          <div className="seg tabs2" role="tablist">
+            <button type="button" className={!up ? "primary" : ""} onClick={() => { setMode("in"); setError(""); }}>{t("signIn")}</button>
+            <button type="button" className={up ? "primary" : ""} onClick={() => { setMode("up"); setError(""); }}>{t("createAccount")}</button>
+          </div>
+        )}
 
-        <h1>{up ? t("createAccount") : t("signIn")}</h1>
-        <p className="muted">{up ? t("signUpHelp") : t("signInHelp")}</p>
+        <h1>{admin ? t("adminSignIn") : up ? t("createAccount") : t("signIn")}</h1>
+        <p className="muted">{admin ? t("adminSignInHelp") : up ? t("signUpHelp") : t("residentSignInHelp")}</p>
 
         {up && (
           <>
@@ -78,6 +82,10 @@ export default function Login() {
         {error && <p className="msg-bad" role="alert" style={{ textAlign: "left" }}>{error}</p>}
         <button className="primary login-btn" type="submit" disabled={busy}>{busy ? t("loading") : up ? t("createAccount") : t("signIn")}</button>
       </form>
+
+      <p className="login-switch">
+        {admin ? <Link to="/login">{t("switchToResident")}</Link> : <Link to="/admin/login">{t("switchToAdmin")}</Link>}
+      </p>
     </div>
   );
 }

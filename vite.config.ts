@@ -7,6 +7,11 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
+      workbox: {
+        // The body-animation clips are needed for Kumarn to move offline too.
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2,glb}"],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+      },
       manifest: {
         name: "Medicare",
         short_name: "Medicare",

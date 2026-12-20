@@ -186,10 +186,14 @@ export function registerAuth(app: Express) {
   app.post("/api/auth/login", (req, res) => {
     const username = String(req.body?.username ?? "").trim();
     const password = String(req.body?.password ?? "");
+    const asAdmin = req.body?.asAdmin === true;
     const key = `${req.ip}|${username.toLowerCase()}`;
     if (throttled(key)) return res.status(429).json({ error: "Too many tries. Please wait a minute." });
     const u = users.find((x) => x.username.toLowerCase() === username.toLowerCase());
     if (!u || !verifyPw(u, password)) { fail(key); return res.status(401).json({ error: "Wrong username or password." }); }
+    // residents and the administrator use two separate sign-in screens
+    if (asAdmin && !isAdmin(u)) return res.status(403).json({ error: "This account is not an administrator. Please use the resident sign-in." });
+    if (!asAdmin && isAdmin(u)) return res.status(403).json({ error: "Administrators sign in from the administrator page." });
     attempts.delete(key);
     startSession(req, res, u.id);
     res.json(publicUser(u));

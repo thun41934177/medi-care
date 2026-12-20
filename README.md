@@ -1,8 +1,10 @@
-# Medicare — care companion for older adults
+# Kumarn — care companion for older adults
+
+> The app is named **Kumarn**, after its AI helper. (It was previously called Medicare.)
 
 A web app (installable as a PWA) for care centers and homes. Residents sign in on a tablet and get:
 
-- **AI friend** — chat or hands-free **voice conversation**, powered by **Qwen** running locally (no cloud, no per-use cost). English and Thai.
+- **Kumarn, the AI helper** — a 3D avatar you can **call** (hands-free voice) or **chat** with, powered by **Qwen** running locally (no cloud, no per-use cost). English and Thai. He also keeps an eye on the resident's medicines and health readings.
 - **Medicine reminders** with a full-screen alarm and spoken prompt.
 - **Health log** — blood pressure, sugar, sleep, mood, with warnings for out-of-range values.
 - **SOS** — one big button that alerts the administrator.
@@ -114,7 +116,7 @@ sudo apt install -y nodejs
 node -v && npm -v      # should print v22.x and 10.x
 ```
 
-- `espeak-ng` gives the server an offline **Thai and English voice**.
+- `espeak-ng` is only the fallback voice: by default the server speaks with the free **Microsoft neural voices** over the internet (no key needed), which sound much more natural. `espeak-ng` keeps a voice working offline.
 - `avahi-daemon` lets tablets use `http://medicare.local:3001` instead of a number.
 
 ### Step 4 — Install Ollama and a Qwen model
@@ -226,14 +228,14 @@ Useful commands: `journalctl -u medicare -f` (live log), `sudo systemctl restart
 
 1. On the iPad, open `http://<pi-address>:3001` (or `http://medicare.local:3001`).
 2. Tap **Get Started** and sign in as **`admin`** with the `ADMIN_PASSWORD` you set. You land on the administrator dashboard. Change the password there.
-3. Sign out, then **Create account** as a resident and try **Talk to AI** and **Call AI friend**. Back as `admin` you will see that resident on the dashboard.
+3. Sign out, then **Create account** as a resident and open **Kumarn** and try both **Call** and **Chat**. Back as `admin` you will see that resident on the dashboard.
 
 Your Pi is now the care center's server. See [section 4](#4-open-it-from-an-ipad-or-phone) for tablets and [section 5](#5-accounts-sos-and-family-video-calls) for accounts.
 
 ### Raspberry Pi notes
 
 - **Speed.** The AI runs on the Pi's CPU. The first answer after a pause can take several seconds (the model loads into memory). Smaller models answer much faster. Keep the Pi cool and use a good power supply.
-- **Voice.** On Linux the server uses `espeak-ng`: clear and offline, but more robotic than a Mac voice. On iPad/Mac the app can use the device's own voice instead: *Settings → AI voice → Voice source → Browser voice*.
+- **Voice.** The server speaks with the free **Microsoft neural voices** (internet needed): Thai `th-TH-NiwatNeural` with a slight lift for Kumarn's teenage voice, English `en-US-BrianNeural` (a young man). If the internet is down it falls back to the computer's own voice (`espeak-ng` on Linux, `say` on macOS). With a Botnoi Voice key, Thai uses **Botnoi V4**, which can also laugh and pause on cue (`[laughter]`, `delay{1}`). Choose a different source in *Settings → AI voice → Voice source*.
 - **Memory.** Run only one model at a time. Check with `ollama ps`, free memory with `free -h`.
 - **Storage.** Models live in `~/.ollama` (`qwen2.5:3b` ≈ 2 GB, `7b` ≈ 4.7 GB).
 
@@ -314,6 +316,7 @@ A 4 GB Pi 5 runs the app well if you use a **small AI model**. The app itself is
 - **Chats are private.** What a resident says to the AI is not stored on the server and the administrator cannot read it.
 - **Residents' data** also stays on their own device. Each person has a separate local store on a shared tablet.
 - **SOS.** Pressing SOS saves an alert on the server. The administrator sees it at the top of the dashboard and taps **Acknowledge**. An optional webhook can forward it (`SOS_WEBHOOK_URL`).
+- **Kumarn (AI helper).** The AI assistant, shown as a 3D avatar (the *Kumarn* card on Select Mode, the Kumarn tab, or the round Kumarn button on every resident page). It replaces the old *Call AI friend* and *Talk to AI* screens: one conversation with a **Call** mode (hands-free voice) and a **Chat** mode (messages, typing or dictating). He blinks, smiles and waves, and keeps an eye on the resident's day on their own device: missed medicines, out-of-range readings (same limits as the dashboard), a sad mood, no health check or game today. The button shows a red number when something needs attention. His warnings are worked out from the data, not by the AI, so they are always exact; his free conversation comes from the chosen AI model (Qwen 7B's Thai is weaker, so pick a stronger model for Thai if you can). The avatar file is **not in Git** (its license does not allow redistribution): copy `Kumarn.vrm` into `public/models/` before `npm run build`. Model © 2026 Pakasit Kohkayasit, personal non-profit use only.
 - **Family & Friends.** Under *Anti-loneliness → Family & Friends* the resident gets an invite link. Relatives open it on their phone, type their name and can message and video-call. They do **not** need an account (see the HTTPS note above for video).
 
 ## 6. Settings (.env)
@@ -330,6 +333,10 @@ Copy `.env.example` to `.env` and edit. Restart the server after changes.
 | `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `DASHSCOPE_API_KEY` | optional cloud models (they appear in *Settings → Choose AI* once a key is set; these send conversations to that provider) |
 | `SOS_WEBHOOK_URL` | forward SOS alerts to Slack/another service |
 | `ROBOT_MODE`, `ROBOT_WS_URL` | robot bridge (see section 9) |
+| `KUMARN_VOICE_TH`, `KUMARN_VOICE_EN` | the Microsoft neural voices for Kumarn (default `th-TH-NiwatNeural`, `en-US-BrianNeural`) |
+| `KUMARN_PITCH_TH`, `KUMARN_PITCH_EN` | pitch adjustment: `+14Hz` lifts the Thai voice to ≈142 Hz, close to the English voice (≈151 Hz) while staying natural; larger values sound childlike, negative values deeper |
+| `KUMARN_SPEED_TH` | small Thai pace multiplier so the Thai voice has the same energy as English (default `1.04`) |
+| `BOTNOI_TOKEN`, `BOTNOI_SPEAKER` | optional Botnoi Voice V4 key for Thai (free Microsoft voices are used when empty) |
 
 Other models can be added in `server/ai/providers.ts`.
 
@@ -364,7 +371,7 @@ tar czf medicare-backup-$(date +%F).tar.gz server/data
 | A Mac that goes to sleep | The server disappears when the Mac sleeps. Keep it awake (`caffeinate -di`) or use the Pi. |
 | "AI is not available" | `ollama list` shows your model? `QWEN_MODEL` in `.env` matches it exactly? Ollama running (`systemctl status ollama`)? |
 | AI is very slow on the Pi | Use a smaller model (`qwen2.5:3b` or `1.5b`), set `QWEN_MODEL`, restart. Check cooling and power. |
-| No Thai/English voice from the server | Linux: `sudo apt install espeak-ng` then restart. Mac: voices come from System Settings → Accessibility → Spoken Content. |
+| No Thai/English voice from the server | The free Microsoft voices need internet. Offline, Linux needs `sudo apt install espeak-ng`; macOS uses its system voices (System Settings → Accessibility → Spoken Content). With a Botnoi key, check `BOTNOI_TOKEN` in `.env` and restart. |
 | Microphone / voice input does not work | Use Chrome or Safari on the tablet and allow the microphone. It needs internet. It does not work in Chromium on the Pi. |
 | Video call fails | Needs HTTPS (see section 4). Both people must allow camera and microphone. |
 | Forgot a resident's password | Sign in as `admin`, open the resident, and set a new password. |
@@ -394,12 +401,12 @@ server/
   auth.ts           sign up / sign in / sessions
   admin.ts          administrator dashboard data, resident activity reporting
   activity.ts       SOS alert storage
-  tts.ts            offline voice (macOS `say`, Linux `espeak-ng`)
+  tts.ts            voice: Botnoi V4 (optional key), free Microsoft neural voices, offline fallback
   ai/providers.ts   AI models (Qwen via Ollama, optional cloud models)
   robot/adapter.ts  robot bridge
   data/             accounts, sessions, alerts (created at run time, not in Git)
 src/
-  pages/            Start, Login, Select Mode, Chat, Live call, Meds, Health, Games, Family, SOS, Settings, Admin, AdminUser
+  pages/            Start, Login, Select Mode, Kumarn (AI call + chat), Meds, Health, Games, Family, SOS, Settings, Admin, AdminUser
   components/       Sidebar, banner, icons, call screen, ...
   lib/              speech (voices), auth, family room / WebRTC
   games/            the four brain games

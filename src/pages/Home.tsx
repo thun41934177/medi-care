@@ -12,9 +12,10 @@ export default function Home({ change = false }: { change?: boolean }) {
   const h = new Date().getHours();
   const hello = h < 12 ? t("goodMorning") : h < 17 ? t("goodAfternoon") : t("goodEvening");
 
-  const cards: { to: string; icon: IconName; title: string; desc: string; hot?: boolean; mode?: Mode }[] = [
+  const cards: { to: string; icon: IconName; title: string; desc: string; hot?: boolean; kumarn?: boolean; mode?: Mode }[] = [
     { to: "/friend", icon: "heart", title: t("modeFriend"), desc: t("modeFriendDesc"), mode: "friend" },
     { to: "/activities", icon: "clock", title: t("modePlan"), desc: t("modePlanDesc"), mode: "plan" },
+    { to: "/kumarn?mode=chat", icon: "kumarn", title: t("modeKumarn"), desc: t("modeKumarnDesc"), kumarn: true },
     { to: "/sos", icon: "alert", title: t("modeHelp"), desc: t("modeHelpDesc"), hot: true },
   ];
 
@@ -39,8 +40,8 @@ export default function Home({ change = false }: { change?: boolean }) {
 
       <div className="mode-cards">
         {cards.map((c) => (
-          <Link key={c.to} to={c.to} className="mode-card" onClick={() => c.mode && set({ mode: c.mode, modeDay: localDate() })}>
-            <span className={`mode-ico${c.hot ? " hot" : ""}`}><Icon name={c.icon} size={34} /></span>
+          <Link key={c.to} to={c.to} className={`mode-card${c.kumarn ? " kumarn-card" : ""}`} onClick={() => c.mode && set({ mode: c.mode, modeDay: localDate() })}>
+            <span className={`mode-ico${c.hot ? " hot" : ""}`}><Icon name={c.icon} size={c.kumarn ? 40 : 34} /></span>
             <h2>{c.title}</h2>
             <p>{c.desc}</p>
             <span className="mode-go"><Icon name="arrow" size={28} /></span>

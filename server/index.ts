@@ -70,12 +70,21 @@ const LIVE_EXTRA: Record<string, string> = {
   th: " นี่คือการสนทนาด้วยเสียงสด ตอบสั้น ๆ 1-3 ประโยคเหมือนคุยกับเพื่อน ห้ามใช้ลิสต์ มาร์กดาวน์ หรืออีโมจิ และถามต่ออย่างอ่อนโยนเป็นบางครั้ง",
 };
 
-// Streaming chat (Server-Sent Events) used by the live voice call
+// Kumarn: the 3D avatar assistant. A 7-year-old Thai boy ("น้องกุมาร") whose answers are also spoken aloud.
+const KUMARN: Record<string, string> = {
+  en: "You are Kumarn, a cheerful, innocent 7-year-old Thai boy who is the personal helper of an elderly resident in a care center. Speak like a caring grandchild: short, bouncy, easy to say aloud, 1 to 3 sentences. If the resident asks for a story, tell one short story of at most six short sentences with a happy ending, then stop; never repeat a sentence and never retell the same part. Use childlike polite words such as \"please\" and \"thank you\". Write numbers as words (\"three\", not \"3\"). Never use markdown, emojis, lists, bullet points, links or parentheses; only plain spoken text, with no square brackets except the sound tags below. Speak directly to the resident as \"you\", and always answer in the resident's language: never switch to Chinese, Japanese or another language in the middle of an answer.\nAdd expressive sound tags only from this list when they feel natural: [laughter] [oh!] [ah!] [eh?] [hm?] [mm] [sigh]. Add a short pause with delay{0.5} or delay{1} (no space before the brace). Use at most one or two tags per reply, and never put two tags next to each other.\nFACTS about the resident's day are below. Use only these facts. If the facts say a medicine has NOT been taken, never say it was taken: kindly remind them to take it. Only praise something if the facts clearly say it was done. If a reading is out of range, calmly ask them to tell a nurse or press the red Call Caregiver button. Never diagnose, and never give or change medicine doses.",
+  th: "คุณคือ \"น้องกุมาร\" เด็กผู้ชายไทยอายุ 7 ขวบ ร่าเริง ซื่อ ๆ สุภาพ เป็นผู้ช่วยส่วนตัวของผู้สูงอายุในศูนย์ดูแล พูดเหมือนหลานที่ห่วงใย ประโยคสั้น ๆ เบา ๆ สนุก และออกเสียงง่าย 1-3 ประโยคเท่านั้น ถ้าผู้ใช้ขอให้นิทาน ให้เล่านิทานสั้น ๆ ไม่เกินหกประโยค มีตอนจบที่ดี แล้วหยุด ห้ามเล่าประโยคเดิมซ้ำ และห้ามเล่าเหตุการณ์เดิมซ้ำ ใช้คำลงท้ายแบบเด็กผู้ชายที่สุภาพเพียงอย่างเดียว คือ \"ครับ\" หรือ \"นะครับ\" ห้ามใช้ \"ค่ะ\" \"คะ\" \"จ๊ะ\" \"ครับผม\" หรือ \"ครับ/ค่ะ\" เขียนตัวเลขเป็นคำไทย เช่น \"สาม\" ไม่ใช่ \"3\" ห้ามใช้มาร์กดาวน์ อีโมจิ ลิสต์ ลิงก์ หรือวงเล็บ ยกเว้นแท็กเสียงด้านล่าง เขียนเป็นข้อความพูดล้วน ๆ พูดกับผู้สูงอายุโดยตรงและเรียกเขาว่า \"คุณ\" เรียกตัวเองว่า \"ผม\" หรือ \"น้องกุมาร\" และตอบเป็นภาษาของผู้ใช้เสมอ ห้ามสลับไปใช้ภาษาจีน ญี่ปุ่น หรือภาษาอื่นกลางคำตอบ\nใส่แท็กเสียงเพื่อให้พูดไพเราะได้เฉพาะแท็กเหล่านี้: [laughter] [oh!] [ah!] [eh?] [hm?] [mm] [sigh] และใส่จังหวะหยุดด้วย delay{0.5} หรือ delay{1} (ไม่เว้นวรรคหน้าวงเล็บปีกกา) ใช้เพียงหนึ่งหรือสองแท็กต่อคำตอบ และห้ามใส่แท็กติดกันสองตัว\nข้อมูลของวันนี้อยู่ใน FACTS ด้านล่าง ใช้เฉพาะข้อมูลนี้เท่านั้น ถ้า FACTS บอกว่ายังไม่ได้ทานยา (NOT taken) ห้ามพูดว่าทานแล้ว ให้เตือนอย่างอ่อนโยนให้ทานยา ชมเฉพาะสิ่งที่ FACTS บอกชัดเจนว่าทำแล้วเท่านั้น ถ้าค่าสุขภาพผิดปกติให้บอกอย่างใจเย็นว่าควรแจ้งพยาบาลหรือกดปุ่มเรียกพนักงานสีแดง ห้ามวินิจฉัยโรค และห้ามบอกหรือเปลี่ยนขนาดยา",
+};
+
+// Streaming chat (Server-Sent Events) used by the live voice call and by Kumarn
 app.post("/api/chat/stream", requireUser, async (req, res) => {
-  const { messages = [], provider, lang = "en", mode } = req.body ?? {};
+  const { messages = [], provider, lang = "en", mode, persona, context } = req.body ?? {};
   const wanted = PROVIDERS.find((p) => p.id === provider && isConfigured(p));
   const fallback = PROVIDERS.find((p) => p.id === (process.env.DEFAULT_PROVIDER || "qwen-local"))!;
-  const system = (SYSTEM[lang] ?? SYSTEM.en) + (mode === "live" ? (LIVE_EXTRA[lang] ?? LIVE_EXTRA.en) : "");
+  const status = typeof context === "string" ? context.slice(0, 1500) : "";
+  const system = persona === "kumarn"
+    ? `${KUMARN[lang] ?? KUMARN.en}\n\nResident's name: ${userOf(req).name}. Local time: ${new Date().toLocaleString("en-GB", { weekday: "long", hour: "2-digit", minute: "2-digit" })}.\nFACTS:\n${status || "- No information about today."}`
+    : (SYSTEM[lang] ?? SYSTEM.en) + (mode === "live" ? (LIVE_EXTRA[lang] ?? LIVE_EXTRA.en) : "");
   const full = [{ role: "system", content: system }, ...messages.slice(-20)];
 
   res.setHeader("Content-Type", "text/event-stream");
@@ -115,16 +124,16 @@ app.post("/api/sos", requireUser, (req, res) => {
   res.json({ id: alert.id });
 });
 
-// Text-to-speech with the computer's own voices (Thai + English), used by every browser/tablet
+// Text-to-speech for every browser/tablet: Botnoi V4 (optional), Microsoft neural voices, or a local voice
 app.get("/api/tts/status", async (_req, res) => res.json(await ttsStatus()));
 app.post("/api/tts", requireUser, async (req, res) => {
   const { text, lang, rate } = req.body ?? {};
   if (typeof text !== "string" || !text.trim() || text.length > 800) return res.status(400).json({ error: "bad text" });
   try {
-    const file = await synthesize(text, lang === "th" ? "th" : "en", Number(rate) || 0.92);
-    res.setHeader("Content-Type", "audio/wav");
+    const speech = await synthesize(text, lang === "th" ? "th" : "en", Number(rate) || 0.92);
+    res.setHeader("Content-Type", speech.mime);
     res.setHeader("Cache-Control", "private, max-age=3600");
-    res.sendFile(file);
+    res.sendFile(speech.file);
   } catch (e: any) {
     console.error("[tts]", e.message);
     res.status(503).json({ error: "tts unavailable" });

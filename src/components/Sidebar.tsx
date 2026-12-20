@@ -8,8 +8,7 @@ import type { Key } from "../i18n";
 
 const ITEMS: { to: string; icon: IconName; label: Key }[] = [
   { to: "/home", icon: "home", label: "home" },
-  { to: "/live", icon: "phone", label: "callAi" },
-  { to: "/chat", icon: "chat", label: "talk" },
+  { to: "/kumarn", icon: "kumarn", label: "kumarnNav" },
   { to: "/family", icon: "video", label: "family" },
   { to: "/meds", icon: "pill", label: "meds" },
   { to: "/health", icon: "heart", label: "health" },

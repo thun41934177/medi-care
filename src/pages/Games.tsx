@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { db } from "../db";
 import { useApp } from "../store";
 import { speak } from "../lib/speech";
 import { GAMES, Level } from "../games";
 import PageHeader from "../components/PageHeader";
+import GameArt from "../components/GameArt";
 import { syncGame } from "../lib/sync";
 import Icon from "../components/Icon";
+import Dominoes from "../games/Dominoes";
 
 const TONES = ["blue", "purple", "green", "orange"];
 
@@ -15,16 +17,37 @@ export default function Games() {
   const [level, setLevel] = useState<Level>("easy");
   const [result, setResult] = useState<{ score: number; total: number } | null>(null);
   const [run, setRun] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const listScroll = useRef(0);
 
   const game = GAMES.find((g) => g.id === gameId);
 
-  async function finish(score: number, total: number) {
-    setResult({ score, total });
-    speak(`${t("correct")} ${t("score")} ${score}/${total}`, lang);
+  function openGame(id: string) {
+    listScroll.current = window.scrollY;
+    setPlaying(false);
+    setRun(run + 1);
+    setGameId(id);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function closeGame() {
+    setPlaying(false);
+    setGameId(null);
+    const y = listScroll.current;
+    window.requestAnimationFrame(() => window.scrollTo({ top: y, behavior: "auto" }));
+  }
+
+  async function record(score: number, total: number) {
     const entry = { at: Date.now(), game: game!.id, level, score, total };
     await db.games.add(entry);
     syncGame(entry);
     fetch("/api/robot", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "face", emotion: "happy" }) }).catch(() => {});
+  }
+
+  async function finish(score: number, total: number) {
+    setResult({ score, total });
+    speak(`${t("correct")} ${t("score")} ${score}/${total}`, lang);
+    await record(score, total);
   }
 
   if (game && result) {
@@ -37,7 +60,7 @@ export default function Games() {
           <p className="muted" style={{ fontSize: "1.3rem" }}>{t("score")}: <b>{result.score}/{result.total}</b></p>
           <div className="row" style={{ justifyContent: "center", marginTop: "1.2rem" }}>
             <button className="primary" onClick={() => { setResult(null); setRun(run + 1); }}>{t("playAgain")}</button>
-            <button onClick={() => { setResult(null); setGameId(null); }}>{t("games")}</button>
+            <button onClick={() => { setResult(null); closeGame(); }}>{t("games")}</button>
           </div>
         </div>
       </div>
@@ -45,11 +68,38 @@ export default function Games() {
   }
 
   if (game) {
+    const isDomino = game.id === "domino";
+    const hideHeader = isDomino && playing;
     return (
       <div className="page">
-        <PageHeader icon="game" title={t(game.title)} color="var(--g-orange)" sub={t(level)} />
-        <div className="card"><game.Comp key={run} level={level} onFinish={finish} /></div>
-        <button className="ghost" onClick={() => setGameId(null)}><Icon name="back" size={20} /> {t("games")}</button>
+        {hideHeader ? (
+          <h1 className="sr-only">{t(game.title)}</h1>
+        ) : (
+          <PageHeader
+            icon={isDomino ? "domino" : "game"}
+            title={t(game.title)}
+            color="var(--g-orange)"
+            sub={isDomino ? t("dominoesDesc") : t(level)}
+          />
+        )}
+        {isDomino ? (
+          <Dominoes
+            key={run}
+            level={level}
+            onFinish={record}
+            onHome={closeGame}
+            onPlay={() => {
+              setPlaying(true);
+              window.scrollTo({ top: 0, behavior: "auto" });
+            }}
+          />
+        ) : (
+          <div className="card game-play">
+            <div className="game-art compact" aria-hidden="true"><GameArt id={game.id} /></div>
+            <game.Comp key={run} level={level} onFinish={finish} />
+          </div>
+        )}
+        <button className="ghost" onClick={closeGame}><Icon name="back" size={20} /> {t("games")}</button>
       </div>
     );
   }
@@ -62,10 +112,14 @@ export default function Games() {
           <button key={l} className={level === l ? "primary" : ""} onClick={() => setLevel(l)}>{t(l)}</button>
         ))}
       </div>
-      <div className="grid2">
+      <div className="grid2 games-grid">
         {GAMES.map((g, i) => (
-          <button key={g.id} className="tile" data-tone={TONES[i % TONES.length]} onClick={() => { setRun(run + 1); setGameId(g.id); }}>
-            <span className="ico"><Icon name={g.ico} size={32} /></span>{t(g.title)}
+          <button key={g.id} className="tile game-tile" data-tone={TONES[i % TONES.length]} onClick={() => openGame(g.id)}>
+            <span className="game-art" aria-hidden="true"><GameArt id={g.id} /></span>
+            <span className="game-tile-body">
+              <span className="game-name">{t(g.title)}</span>
+              <span className="game-desc">{t(g.desc)}</span>
+            </span>
           </button>
         ))}
       </div>
